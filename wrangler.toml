@@ -1,0 +1,17 @@
+name = "plum-cake-agent"
+main = "src/worker.js"
+compatibility_date = "2025-06-01"
+
+[assets]
+directory = "./public"
+
+# Create with:  npx wrangler kv namespace create STORE
+# then paste the id it prints below.
+[[kv_namespaces]]
+binding = "STORE"
+id = "REPLACE_WITH_KV_NAMESPACE_ID"
+
+[vars]
+MODEL = "claude-haiku-5-5"
+ANTHROPIC_BASE_URL = "https://api.anthropic.com"
+DAILY_CHAT_LIMIT = "400"

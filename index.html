@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plum &amp; Pine — plum cake orders on chat</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --plum:#4d1a42; --plum-2:#6b2a5c; --saffron:#e8a13a; --paper:#f3f0ee; --card:#fffefd;
+  --ink:#1f1720; --muted:#6f6470; --line:#ddd5d9; --green:#2f7d4f; --red:#b3322b; --bubble:#e3f1dd;
+  --head:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif; --body:'Figtree','Segoe UI',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font:16px/1.45 var(--body)}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--saffron);outline-offset:2px}
+header{background:var(--plum);color:#fff;padding:18px clamp(16px,4vw,40px);display:flex;align-items:baseline;gap:16px;flex-wrap:wrap}
+header h1{font:700 26px/1 var(--head);margin:0;letter-spacing:-.01em}
+header p{margin:0;color:#e9d7e4;font-size:15px}
+header .reset{margin-left:auto;background:none;border:1px solid #ffffff55;color:#fff;border-radius:8px;padding:6px 12px;cursor:pointer;font-size:14px}
+header .reset:hover{background:#ffffff1a}
+main{display:grid;grid-template-columns:minmax(320px,430px) 1fr;gap:clamp(16px,3vw,32px);padding:clamp(16px,3vw,32px);max-width:1280px;margin:0 auto;align-items:start}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+h2{font:700 20px/1.2 var(--head);margin:0}
+.sub{color:var(--muted);font-size:14px;margin:2px 0 0}
+
+/* chat */
+.phone{background:#e9e4df;border-radius:18px;border:1px solid var(--line);overflow:hidden;display:flex;flex-direction:column;height:min(720px,calc(100vh - 150px));min-height:480px;position:sticky;top:16px}
+@media(max-width:900px){.phone{position:static;height:640px}}
+.phone-head{background:var(--plum-2);color:#fff;padding:12px 16px;display:flex;gap:12px;align-items:center}
+.avatar{width:38px;height:38px;border-radius:50%;background:var(--saffron);color:var(--plum);display:grid;place-items:center;font:700 18px var(--head)}
+.phone-head b{display:block;font-weight:600}
+.phone-head small{color:#e9d7e4}
+.msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px}
+.b{max-width:86%;padding:8px 12px;border-radius:12px;white-space:pre-wrap;word-wrap:break-word;box-shadow:0 1px 0 #0001}
+.b.bot{background:#fff;align-self:flex-start;border-top-left-radius:3px}
+.b.me{background:var(--bubble);align-self:flex-end;border-top-right-radius:3px}
+.b.err{background:#fde8e6;color:var(--red);align-self:center;font-size:14px}
+.trace{align-self:flex-start;display:flex;flex-direction:column;gap:3px;margin:-2px 0 2px 4px}
+.trace span{font-size:12.5px;color:var(--muted);display:flex;gap:6px;align-items:baseline}
+.trace i{font-style:normal;font-weight:600;color:var(--plum);background:#4d1a4214;padding:1px 6px;border-radius:5px;white-space:nowrap}
+.trace span.bad i{color:var(--red);background:#b3322b14}
+.typing{align-self:flex-start;background:#fff;border-radius:12px;padding:10px 14px;display:flex;gap:4px}
+.typing u{width:6px;height:6px;border-radius:50%;background:#9a8f99;animation:bl 1s infinite}
+.typing u:nth-child(2){animation-delay:.15s}.typing u:nth-child(3){animation-delay:.3s}
+@keyframes bl{0%,60%,100%{opacity:.3}30%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.typing u{animation:none}}
+.card{align-self:flex-start;width:88%;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--saffron);border-radius:8px;padding:12px 14px}
+.card h3{margin:0 0 4px;font:700 16px var(--head)}
+.card dl{margin:6px 0;display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:14px}
+.card dt{color:var(--muted)}.card dd{margin:0;text-align:right}
+.card .pay{display:block;text-align:center;margin-top:8px;background:var(--plum);color:#fff;text-decoration:none;padding:10px;border-radius:8px;font-weight:600}
+.card .upi{display:block;text-align:center;font-size:12.5px;color:var(--muted);margin-top:6px}
+.quick{display:flex;gap:6px;flex-wrap:wrap;padding:0 14px 8px}
+.quick button{background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13.5px;cursor:pointer}
+.quick button:hover{border-color:var(--plum)}
+.composer{display:flex;gap:8px;padding:10px;background:#f6f3f1;border-top:1px solid var(--line)}
+.composer input{flex:1;border:1px solid var(--line);border-radius:999px;padding:10px 16px;background:#fff;min-width:0}
+.composer button{background:var(--plum);color:#fff;border:0;border-radius:999px;padding:0 18px;font-weight:600;cursor:pointer}
+.composer button:disabled{opacity:.5;cursor:wait}
+
+/* dashboard */
+.dash{display:flex;flex-direction:column;gap:20px;min-width:0}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+.days{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px}
+@media(min-width:1100px){.days{grid-template-columns:repeat(10,1fr)}}
+.day{border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 4px 6px;text-align:center;cursor:pointer}
+.day small{display:block;color:var(--muted);font-size:12px}
+.day b{display:block;font:700 18px var(--head)}
+.bar{height:5px;background:#eee7ea;border-radius:3px;margin:5px 8px 0;overflow:hidden}
+.bar span{display:block;height:100%;background:var(--green)}
+.bar.hot span{background:var(--saffron)}.bar.full span{background:var(--red)}
+.day.sel{background:var(--plum);border-color:var(--plum);color:#fff}
+.day.sel small{color:#e9d7e4}
+.day.sel .bar{background:#ffffff40}
+.ticket{border:2px dashed #b9aab4;border-radius:6px;padding:16px 18px;background:#fff}
+.ticket-top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline}
+.ticket ul{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px;font:500 22px var(--head)}
+.ticket li span{color:var(--saffron);font-weight:700;margin-right:4px}
+.ticket .tot{margin-top:12px;padding-top:10px;border-top:1px solid var(--line);color:var(--muted);font-size:15px}
+.empty{color:var(--muted);margin:10px 0 0}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:700px){.cols{grid-template-columns:1fr}}
+.list h3{font:700 16px var(--head);margin:0 0 8px;display:flex;justify-content:space-between}
+.o{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:8px;background:#fff}
+.o .row{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.o .t{font:700 17px var(--head)}
+.o small{color:var(--muted);display:block}
+.chip{font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.chip.ok{background:#2f7d4f1c;color:var(--green)}.chip.wait{background:#e8a13a2b;color:#8a5a0c}
+.o .acts{display:flex;gap:6px;margin-top:8px}
+.o .acts button{border:1px solid var(--line);background:#faf8f9;border-radius:6px;padding:4px 10px;font-size:13px;cursor:pointer}
+.o .acts button:hover{border-color:var(--plum)}
+.settings{display:flex;gap:16px;flex-wrap:wrap;align-items:end;margin-top:10px}
+.settings label{display:grid;gap:4px;font-size:14px;color:var(--muted)}
+.settings input{border:1px solid var(--line);border-radius:8px;padding:8px 10px;color:var(--ink);background:#fff}
+.settings button{background:var(--plum);color:#fff;border:0;border-radius:8px;padding:9px 16px;font-weight:600;cursor:pointer}
+</style>
+</head>
+<body>
+<header>
+  <h1>Plum &amp; Pine</h1>
+  <p>Plum cake orders on chat, with the oven kept honest.</p>
+  <button class="reset" id="reset" title="Restore the demo orders">Reset demo data</button>
+</header>
+<main>
+  <section class="phone" aria-label="Customer chat">
+    <div class="phone-head"><div class="avatar">P</div><div><b>Plum &amp; Pine Bakery</b><small>Order assistant</small></div></div>
+    <div class="msgs" id="msgs" aria-live="polite"></div>
+    <div class="quick" id="quick"></div>
+    <form class="composer" id="form">
+      <input id="input" autocomplete="off" placeholder="Type your order, in English or Hinglish" aria-label="Message">
+      <button id="send" type="submit">Send</button>
+    </form>
+  </section>
+
+  <section class="dash" aria-label="Baker dashboard">
+    <div class="panel">
+      <h2>Oven load, next 10 days</h2>
+      <p class="sub">Pick a day to see what to bake. Bars show kg booked against capacity.</p>
+      <div class="days" id="days"></div>
+    </div>
+    <div class="panel">
+      <div class="ticket" id="ticket"></div>
+    </div>
+    <div class="panel">
+      <div class="cols">
+        <div class="list"><h3>Pickup list <span id="pc"></span></h3><div id="pickups"></div></div>
+        <div class="list"><h3>Delivery list <span id="dc"></span></h3><div id="deliveries"></div></div>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>Kitchen settings</h2>
+      <div class="settings">
+        <label>Oven capacity per day (kg)<input id="cap" type="number" min="1" max="200"></label>
+        <label>UPI ID for advance<input id="upi" type="text"></label>
+        <button id="saveSet">Save settings</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmtDate = (iso, long) => new Date(iso + "T00:00:00").toLocaleDateString("en-IN", long ? { weekday: "long", day: "numeric", month: "long" } : { day: "numeric", month: "short" });
+const rich = (s) => esc(s).replace(/\*([^*\n]+)\*/g, "<b>$1</b>");
+
+let history = [];
+let selDate = null;
+let busy = false;
+
+/* ---------- chat ---------- */
+const msgs = $("msgs");
+function add(cls, html) {
+  const d = document.createElement("div");
+  d.className = cls;
+  d.innerHTML = html;
+  msgs.appendChild(d);
+  msgs.scrollTop = msgs.scrollHeight;
+  return d;
+}
+function greet() {
+  add("b bot", "Namaste! Plum cake order karna hai? Tell me the size, date and whether it's pickup or delivery, and I'll check the oven for you.");
+  $("quick").innerHTML = "";
+  ["What sizes and prices do you have?", "2 kg plum cake chahiye parso, pickup", "Need 3 kg for Christmas Eve"].forEach((t) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = t; b.onclick = () => send(t);
+    $("quick").appendChild(b);
+  });
+}
+function orderCard(c) {
+  const items = c.items.map((i) => `${i.qty} × ${i.size}`).join(", ");
+  return `<h3>Order #${c.id} held</h3>
+  <dl><dt>For</dt><dd>${esc(c.name)}</dd><dt>Cake</dt><dd>${esc(items)}</dd>
+  <dt>${c.mode === "delivery" ? "Delivery" : "Pickup"}</dt><dd>${fmtDate(c.date)}${c.time ? ", " + esc(c.time) : ""}</dd>
+  <dt>Total</dt><dd>₹${c.total}</dd><dt>Advance now</dt><dd><b>₹${c.advance}</b></dd><dt>Balance later</dt><dd>₹${c.balance}</dd></dl>
+  <a class="pay" href="${esc(c.pay_link)}">Pay ₹${c.advance} advance</a>
+  <span class="upi">or send to UPI ID ${esc(c.upi)}</span>`;
+}
+const TOOL_LABEL = { check_capacity: "Checked oven", suggest_dates: "Found dates", quote_price: "Priced it", create_order: "Placed order" };
+
+async function send(text) {
+  text = (text || "").trim();
+  if (!text || busy) return;
+  busy = true; $("send").disabled = true; $("quick").innerHTML = "";
+  $("input").value = "";
+  add("b me", esc(text));
+  history.push({ role: "user", content: text });
+  const typing = add("typing", "<u></u><u></u><u></u>");
+  try {
+    const r = await fetch("/api/chat", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ messages: history }) });
+    const data = await r.json();
+    typing.remove();
+    if (!r.ok) throw new Error(data.error || "Something went wrong");
+    if (data.activity?.length) {
+      const t = add("trace", data.activity.map((a) => `<span class="${a.ok ? "" : "bad"}"><i>${TOOL_LABEL[a.tool] || a.tool}</i>${esc(a.summary)}</span>`).join(""));
+    }
+    add("b bot", rich(data.reply));
+    (data.cards || []).forEach((c) => { add("card", orderCard(c)); selDate = c.date; });
+    history.push({ role: "assistant", content: data.reply });
+    loadDash();
+  } catch (e) {
+    typing.remove();
+    add("b err", esc(e.message));
+    history.pop();
+  } finally {
+    busy = false; $("send").disabled = false; $("input").focus();
+  }
+}
+$("form").addEventListener("submit", (e) => { e.preventDefault(); send($("input").value); });
+
+/* ---------- dashboard ---------- */
+async function loadDash() {
+  const r = await fetch("/api/dashboard" + (selDate ? "?date=" + selDate : ""));
+  const d = await r.json();
+  selDate = d.day.date;
+  renderDays(d); renderTicket(d); renderLists(d);
+  if (document.activeElement !== $("cap")) $("cap").value = d.settings.capacityKg;
+  if (document.activeElement !== $("upi")) $("upi").value = d.settings.upi;
+}
+function renderDays(d) {
+  $("days").innerHTML = d.upcoming.map((u) => {
+    const pct = Math.min(100, Math.round((u.booked_kg / u.capacity_kg) * 100));
+    const cls = pct >= 100 ? "full" : pct >= 75 ? "hot" : "";
+    const wd = new Date(u.date + "T00:00:00").toLocaleDateString("en-IN", { weekday: "short" });
+    return `<button class="day ${u.date === selDate ? "sel" : ""}" data-d="${u.date}" aria-label="${fmtDate(u.date, true)}, ${u.booked_kg} of ${u.capacity_kg} kg booked">
+      <small>${wd}</small><b>${new Date(u.date + "T00:00:00").getDate()}</b><div class="bar ${cls}"><span style="width:${pct}%"></span></div></button>`;
+  }).join("");
+  $("days").querySelectorAll(".day").forEach((b) => (b.onclick = () => { selDate = b.dataset.d; loadDash(); }));
+}
+function renderTicket(d) {
+  const x = d.day;
+  const rows = Object.entries(x.bake).sort((a, b) => parseFloat(b[0]) - parseFloat(a[0]));
+  $("ticket").innerHTML = `<div class="ticket-top"><h2>Bake list · ${fmtDate(x.date, true)}</h2><span class="sub">${x.booked_kg} of ${x.capacity_kg} kg booked${x.free_kg ? `, ${x.free_kg} kg free` : ", oven full"}</span></div>` +
+    (rows.length ? `<ul>${rows.map(([s, q]) => `<li><span>${q} ×</span> ${esc(s)} plum cake</li>`).join("")}</ul><div class="tot">${x.orders.length} order${x.orders.length > 1 ? "s" : ""}, ${x.booked_kg} kg in the oven</div>` : `<p class="empty">Nothing to bake on this day yet.</p>`);
+}
+function orderHTML(o) {
+  const items = o.items.map((i) => `${i.qty} × ${i.size}`).join(", ");
+  return `<div class="o"><div class="row"><span class="t">${esc(o.time || "Any time")}</span><span class="chip ${o.paid ? "ok" : "wait"}">${o.paid ? "Advance received" : "Awaiting advance"}</span></div>
+  <div>#${o.id} · ${esc(o.name)}</div><small>${esc(items)} · ${esc(o.phone)}</small>${o.address ? `<small>${esc(o.address)}</small>` : ""}${o.notes ? `<small>Note: ${esc(o.notes)}</small>` : ""}
+  <div class="acts"><button data-act="paid" data-id="${o.id}">${o.paid ? "Mark unpaid" : "Mark advance received"}</button><button data-act="cancel" data-id="${o.id}">Cancel</button></div></div>`;
+}
+function renderLists(d) {
+  const pk = d.day.orders.filter((o) => o.mode === "pickup"), dl = d.day.orders.filter((o) => o.mode === "delivery");
+  $("pc").textContent = pk.length || ""; $("dc").textContent = dl.length || "";
+  $("pickups").innerHTML = pk.map(orderHTML).join("") || `<p class="empty">No pickups.</p>`;
+  $("deliveries").innerHTML = dl.map(orderHTML).join("") || `<p class="empty">No deliveries.</p>`;
+  document.querySelectorAll("[data-act]").forEach((b) => (b.onclick = async () => {
+    await fetch(`/api/orders/${b.dataset.id}/${b.dataset.act}`, { method: "POST" });
+    loadDash();
+  }));
+}
+$("saveSet").onclick = async () => {
+  await fetch("/api/settings", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ capacityKg: $("cap").value, upi: $("upi").value }) });
+  loadDash();
+};
+$("reset").onclick = async () => {
+  await fetch("/api/reset", { method: "POST" });
+  history = []; msgs.innerHTML = ""; selDate = null; greet(); loadDash();
+};
+
+greet();
+loadDash();
+</script>
+</body>
+</html>
