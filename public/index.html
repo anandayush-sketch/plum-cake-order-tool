@@ -99,6 +99,28 @@ h2{font:700 20px/1.2 var(--head);margin:0}
 .settings label{display:grid;gap:4px;font-size:14px;color:var(--muted)}
 .settings input{border:1px solid var(--line);border-radius:8px;padding:8px 10px;color:var(--ink);background:#fff}
 .settings button{background:var(--plum);color:#fff;border:0;border-radius:8px;padding:9px 16px;font-weight:600;cursor:pointer}
+.attn{border-left:5px solid var(--red)}
+.attn.clear{border-left-color:var(--green)}
+.case{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-top:8px;background:#fff;display:grid;gap:4px}
+.case .row{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+.tag{font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:#4d1a4214;color:var(--plum);white-space:nowrap}
+.tag.auto{background:#e8a13a2b;color:#8a5a0c}
+.case button{justify-self:start;border:1px solid var(--line);background:#faf8f9;border-radius:6px;padding:4px 10px;font-size:13px;cursor:pointer}
+.case button:hover{border-color:var(--plum)}
+.auto-top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:start}
+.runbtn{background:var(--plum);color:#fff;border:0;border-radius:8px;padding:9px 16px;font-weight:600;cursor:pointer}
+.runbtn:disabled{opacity:.6;cursor:wait}
+.brief{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:4px}
+.brief li::before{content:"•";color:var(--saffron);font-weight:700;margin-right:8px}
+.logwrap{max-height:300px;overflow-y:auto;margin-top:10px;border:1px solid var(--line);border-radius:8px}
+.logrow{display:grid;grid-template-columns:62px 74px 1fr;gap:10px;padding:7px 10px;border-bottom:1px solid #eee7ea;font-size:13.5px;align-items:baseline}
+.logrow:last-child{border-bottom:0}
+.logrow time{color:var(--muted);font-variant-numeric:tabular-nums}
+.logrow .k{font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.k.agent{color:var(--plum)}.k.auto{color:#8a5a0c}.k.baker{color:var(--green)}
+.logrow.bad{background:#b3322b0d}
+.logrow b{font-weight:600}
+.logrow span.d{color:var(--muted)}
 </style>
 </head>
 <body>
@@ -119,6 +141,11 @@ h2{font:700 20px/1.2 var(--head);margin:0}
   </section>
 
   <section class="dash" aria-label="Baker dashboard">
+    <div class="panel attn" id="attn">
+      <h2>Needs your attention</h2>
+      <p class="sub">When the agent should not decide, it stops here and hands over to you.</p>
+      <div id="cases"></div>
+    </div>
     <div class="panel">
       <h2>Oven load, next 10 days</h2>
       <p class="sub">Pick a day to see what to bake. Bars show kg booked against capacity.</p>
@@ -132,6 +159,19 @@ h2{font:700 20px/1.2 var(--head);margin:0}
         <div class="list"><h3>Pickup list <span id="pc"></span></h3><div id="pickups"></div></div>
         <div class="list"><h3>Delivery list <span id="dc"></span></h3><div id="deliveries"></div></div>
       </div>
+    </div>
+    <div class="panel">
+      <div class="auto-top">
+        <div><h2>Daily agent</h2><p class="sub">Runs by itself every hour, and writes the morning brief at 6:00 AM IST. No one has to press anything.</p></div>
+        <button class="runbtn" id="runNow">Run daily check now</button>
+      </div>
+      <ul class="brief" id="brief"></ul>
+      <p class="sub" id="briefTime"></p>
+    </div>
+    <div class="panel">
+      <h2>Agent log</h2>
+      <p class="sub">Everything the agent, the daily run and the baker did, newest first, so its work can be checked.</p>
+      <div class="logwrap" id="log"></div>
     </div>
     <div class="panel">
       <h2>Kitchen settings</h2>
@@ -167,7 +207,7 @@ function add(cls, html) {
 function greet() {
   add("b bot", "Namaste! Plum cake order karna hai? Tell me the size, date and whether it's pickup or delivery, and I'll check the oven for you.");
   $("quick").innerHTML = "";
-  ["What sizes and prices do you have?", "2 kg plum cake chahiye parso, pickup", "Need 3 kg for Christmas Eve"].forEach((t) => {
+  ["What sizes and prices do you have?", "2 kg plum cake chahiye parso, pickup", "Need 3 kg for Christmas Eve", "Do you make eggless plum cake?"].forEach((t) => {
     const b = document.createElement("button");
     b.type = "button"; b.textContent = t; b.onclick = () => send(t);
     $("quick").appendChild(b);
@@ -182,7 +222,7 @@ function orderCard(c) {
   <a class="pay" href="${esc(c.pay_link)}">Pay ₹${c.advance} advance</a>
   <span class="upi">or send to UPI ID ${esc(c.upi)}</span>`;
 }
-const TOOL_LABEL = { check_capacity: "Checked oven", suggest_dates: "Found dates", quote_price: "Priced it", create_order: "Placed order" };
+const TOOL_LABEL = { check_capacity: "Checked oven", suggest_dates: "Found dates", quote_price: "Priced it", create_order: "Placed order", escalate_to_baker: "Handed to baker" };
 
 async function send(text) {
   text = (text || "").trim();
@@ -219,7 +259,7 @@ async function loadDash() {
   const r = await fetch("/api/dashboard" + (selDate ? "?date=" + selDate : ""));
   const d = await r.json();
   selDate = d.day.date;
-  renderDays(d); renderTicket(d); renderLists(d);
+  renderDays(d); renderTicket(d); renderLists(d); renderAttn(d); renderBrief(d); renderLog(d);
   if (document.activeElement !== $("cap")) $("cap").value = d.settings.capacityKg;
   if (document.activeElement !== $("upi")) $("upi").value = d.settings.upi;
 }
@@ -255,6 +295,29 @@ function renderLists(d) {
     loadDash();
   }));
 }
+const CAT = { custom_request: "Custom request", large_order: "Large order", complaint: "Complaint", payment: "Payment", question: "Question", other: "Other", advance_pending: "Advance pending", released: "Order released" };
+const tm = (iso) => new Date(iso).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: true });
+function renderAttn(d) {
+  const el = $("attn");
+  el.classList.toggle("clear", !d.inbox.length);
+  $("cases").innerHTML = d.inbox.length ? d.inbox.map((c) => `<div class="case">
+    <div class="row"><b>${esc(CAT[c.category] || c.category)}${c.name ? " · " + esc(c.name) : ""}</b><span class="tag ${c.source === "auto" ? "auto" : ""}">${c.source === "auto" ? "Daily agent" : "Chat agent"} · ${tm(c.created)}</span></div>
+    <div>${esc(c.summary)}</div>${c.phone ? `<small class="sub">Phone: ${esc(c.phone)}</small>` : ""}
+    <button data-case="${c.id}">Mark as handled</button></div>`).join("") : `<p class="empty">All clear. Nothing needs you right now.</p>`;
+  document.querySelectorAll("[data-case]").forEach((b) => (b.onclick = async () => { await fetch(`/api/inbox/${b.dataset.case}/resolve`, { method: "POST" }); loadDash(); }));
+}
+function renderBrief(d) {
+  $("brief").innerHTML = d.brief ? d.brief.lines.map((l) => `<li>${esc(l)}</li>`).join("") : `<li>No brief yet. It is written at 6:00 AM IST, or tap the button to run it now.</li>`;
+  $("briefTime").textContent = d.brief ? "Brief written " + new Date(d.brief.generated).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hour12: true }) : "";
+}
+function renderLog(d) {
+  const K = { agent: "Chat agent", auto: "Daily agent", baker: "Baker" };
+  $("log").innerHTML = d.log.length ? d.log.map((l) => `<div class="logrow ${l.ok ? "" : "bad"}"><time>${tm(l.t)}</time><span class="k ${l.kind}">${K[l.kind] || l.kind}</span><span><b>${esc(l.action)}</b> <span class="d">${esc(l.detail)}</span></span></div>`).join("") : `<p class="empty" style="padding:10px">Nothing yet.</p>`;
+}
+$("runNow").onclick = async () => {
+  const b = $("runNow"); b.disabled = true; b.textContent = "Running…";
+  try { await fetch("/api/cron/run", { method: "POST" }); } finally { b.disabled = false; b.textContent = "Run daily check now"; loadDash(); }
+};
 $("saveSet").onclick = async () => {
   await fetch("/api/settings", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ capacityKg: $("cap").value, upi: $("upi").value }) });
   loadDash();
