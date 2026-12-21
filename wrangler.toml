@@ -13,5 +13,5 @@ id = "5dc469f071c9447293198f4c93cdab57"
 
 [vars]
 MODEL = "claude-haiku-5-5"
-ANTHROPIC_BASE_URL = "https://api.anthropic.com"
+ANTHROPIC_BASE_URL = "https://builders.strideschool.ai/ai-api/access"
 DAILY_CHAT_LIMIT = "400"
